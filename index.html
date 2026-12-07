@@ -93,14 +93,22 @@ button,input,select{font:inherit}button{cursor:pointer}
   </div>
 </section>
 
+
 <style>
 .rsvp h2{font-size:clamp(32px,4.4vw,44px)}
-.lead{color:var(--mut);margin:6px 0 22px;max-width:62ch}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.lead{color:var(--mut);margin:6px 0 16px;max-width:62ch}
+.rule{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:light-dark(#e9f1f6,#0c2433);border:1px solid light-dark(#c9dbe6,#1d3a4d);margin-bottom:18px;font-size:15px}
+.rule b{color:var(--red2)}:root[data-theme=dark] .rule b{color:var(--gold2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rule b{color:var(--gold2)}}
+.rule svg{flex:none;width:26px;height:26px;margin-top:1px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.stats.sm{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:22px}
 .st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.st b{display:block;font:700 34px/1 "Barlow Condensed"}.st span{font-size:14px;color:var(--mut)}
+.st b{display:block;font:700 34px/1 "Barlow Condensed";white-space:nowrap}.st span{font-size:14px;color:var(--mut)}
+.stats.sm .st b{font-size:26px}
 .st.big{background:var(--red);border-color:var(--red);color:#fff}.st.big span{color:#cfe1ec}
-@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.st.big{grid-column:1/-1}}
+.st.money{background:linear-gradient(160deg,var(--gold2),var(--gold));border-color:#b8902f;color:#00263b}.st.money span{color:#3d4b52}
+@media(max-width:760px){.stats,.stats.sm{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -111,11 +119,18 @@ button,input,select{font:inherit}button{cursor:pointer}
 <main class="rsvp band">
 <div class="wrap">
   <h2>Confirmação de presença</h2>
-  <p class="lead">Encontre seu nome, toque em <b>Responder</b> e informe se vai e quantas pessoas levará junto. Se o seu nome não estiver na lista, inclua-o no fim da página.</p>
-  <div class="stats" id="stats">
+  <p class="lead">Encontre seu nome, toque em <b>Responder</b> e informe se vai e quem vai com você.</p>
+  <div class="rule"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#003b5a"/><rect x="11.6" y="11" width="2.8" height="8.5" rx="1.4" fill="#f3dc8f"/><circle cx="13" cy="7.4" r="1.7" fill="#f3dc8f"/></svg>
+    <div><b>Crianças menores de 12 anos não pagam.</b> A partir de 12 anos, o acompanhante paga como adulto (cerca de R$ 150 por pessoa). Informe os dois separadamente para fecharmos as contas.</div></div>
+  <div class="stats">
     <div class="st big"><b id="sTot">–</b><span>pessoas no total</span></div>
+    <div class="st"><b id="sPag">–</b><span>pagantes (12 anos ou mais)</span></div>
+    <div class="st"><b id="sCr">–</b><span>crianças (menores de 12)</span></div>
+    <div class="st money"><b id="sVal">–</b><span>valor total estimado</span></div>
+  </div>
+  <div class="stats sm">
     <div class="st"><b id="sSim">–</b><span>convidados confirmados</span></div>
-    <div class="st"><b id="sAc">–</b><span>acompanhantes</span></div>
+    <div class="st"><b id="sAd">–</b><span>acompanhantes adultos</span></div>
     <div class="st"><b id="sPen">–</b><span>aguardando resposta</span></div>
     <div class="st"><b id="sNao">–</b><span>não poderão ir</span></div>
   </div>
@@ -130,7 +145,9 @@ button,input,select{font:inherit}button{cursor:pointer}
 
 <style>
 .list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.row{border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.grp{padding:8px 16px;font:600 14px Barlow;color:var(--mut);background:light-dark(#f2f5f7,#081a26);border-top:1px solid var(--line)}
+.list>.grp:first-child{border-top:0}
+.row{border-top:1px solid var(--line)}
 .rh{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:64px}
 .nm{flex:1;font-weight:600;font-size:17px}.nm small{display:block;font-weight:400;color:var(--mut);font-size:14px}
 .pill{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;background:light-dark(#e7edf1,#16303f);color:var(--mut)}
@@ -144,21 +161,25 @@ button,input,select{font:inherit}button{cursor:pointer}
 .seg button{flex:1 1 140px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
 .seg button[aria-pressed=true].y{background:var(--ok);border-color:var(--ok);color:#fff}
 .seg button[aria-pressed=true].n{background:var(--no);border-color:var(--no);color:#fff}
-.cnt{display:flex;flex-wrap:wrap;gap:14px 26px}
-.step{display:flex;align-items:center;gap:10px}.step label{font-size:15px;color:var(--mut);min-width:9.5em}
+.cnt{display:grid;gap:10px}
+.step{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.step label{font-size:15px;flex:1 1 220px}.step label small{display:block;color:var(--mut);font-size:13px}
 .step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1}
 .step output{font:700 26px "Barlow Condensed";min-width:1.4em;text-align:center}
+.pay{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:10px;background:var(--card);border:1px dashed var(--line)}
+.pay b{font:700 28px "Barlow Condensed";color:var(--red2);white-space:nowrap}:root[data-theme=dark] .pay b{color:var(--gold2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pay b{color:var(--gold2)}}
 .ed input[type=text]{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
-.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.acts .sp{flex:1}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .empty{padding:28px 16px;text-align:center;color:var(--mut)}
 </style>
-  <ul class="list" id="list"><li class="empty" id="loading">Carregando a lista…</li></ul>
+  <ul class="list" id="list"><li class="empty">Carregando a lista…</li></ul>
 
 <style>
-.add{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
-.add input{flex:1 1 240px;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
-.org-tools{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.org-tools p{margin:0;flex:1 1 260px;color:var(--mut);font-size:15px}
+.org{margin-top:28px;padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.org h3{font-size:26px;margin-bottom:4px}.org>p{margin:0 0 14px;color:var(--mut);font-size:15px}
+.org .row2{display:flex;flex-wrap:wrap;gap:8px}
+.org input{flex:1 1 220px;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.org .lock{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-top:10px}
 .wa{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .wa[hidden]{display:none}.wa h3{font-size:26px;margin-bottom:6px}.wa p{margin:0 0 12px;color:var(--mut)}
 .wa .g{display:grid;gap:12px}
@@ -166,10 +187,25 @@ button,input,select{font:inherit}button{cursor:pointer}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 footer{text-align:center;color:var(--mut);font-size:14px;padding:26px 16px 40px}
 </style>
-  <form class="add" id="addF">
-    <input id="addN" type="text" maxlength="60" placeholder="Nome do novo convidado (ex.: Sgt Silva)" aria-label="Nome do novo convidado">
-    <button class="btn pri" type="submit">Incluir na lista</button>
-  </form>
+  <section class="org" id="orgBox">
+    <h3>Área da organização</h3>
+    <p>Gere a listagem completa com valores por convidado e totais, ou inclua novos nomes (exige a senha da organização).</p>
+    <div class="row2">
+      <button class="btn gold" id="genList" type="button">Gerar listagem completa</button>
+      <button class="btn" id="copy" type="button">Copiar resumo para o WhatsApp</button>
+    </div>
+    <form id="addF" style="margin-top:16px">
+      <div class="row2" id="pwRow">
+        <input id="pw" type="password" autocomplete="current-password" placeholder="Senha da organização" aria-label="Senha da organização">
+        <button class="btn" type="button" id="unlock">Liberar inclusão</button>
+      </div>
+      <div class="row2" id="nmRow" hidden>
+        <input id="addN" type="text" maxlength="60" placeholder="Posto/graduação e nome (ex.: Sgt Silva)" aria-label="Nome do novo convidado">
+        <button class="btn pri" type="submit">Incluir na lista</button>
+      </div>
+      <div class="lock" id="lockMsg">Inclusão de nomes travada.</div>
+    </form>
+  </section>
 
   <section class="wa" id="wa" hidden>
     <h3>Responder pelo WhatsApp</h3>
@@ -178,28 +214,58 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:26px 16px 40px}
       <input type="text" id="wName" maxlength="60" placeholder="Seu nome (posto/graduação e nome)" aria-label="Seu nome">
       <div class="seg" id="wSeg"><button type="button" class="y" aria-pressed="true" data-v="sim">Vou</button><button type="button" class="n" aria-pressed="false" data-v="nao">Não poderei ir</button></div>
       <div class="cnt" id="wCnt">
-        <div class="step"><label>Acompanhantes</label><button type="button" data-k="a" data-d="-1" aria-label="Menos">−</button><output id="wA">0</output><button type="button" data-k="a" data-d="1" aria-label="Mais">+</button></div>
-        <div class="step"><label>Desses, crianças</label><button type="button" data-k="c" data-d="-1" aria-label="Menos">−</button><output id="wC">0</output><button type="button" data-k="c" data-d="1" aria-label="Mais">+</button></div>
+        <div class="step"><label>Acompanhantes de 12 anos ou mais</label><button type="button" data-k="a" data-d="-1" aria-label="Menos">−</button><output id="wA">0</output><button type="button" data-k="a" data-d="1" aria-label="Mais">+</button></div>
+        <div class="step"><label>Crianças menores de 12 anos</label><button type="button" data-k="c" data-d="-1" aria-label="Menos">−</button><output id="wC">0</output><button type="button" data-k="c" data-d="1" aria-label="Mais">+</button></div>
       </div>
       <div><a class="btn gold" id="wGo" href="https://wa.me/" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></div>
     </div>
   </section>
-
-  <div class="org-tools">
-    <p>Para o organizador: copie o resumo atualizado para colar no grupo.</p>
-    <button class="btn" id="copy" type="button">Copiar resumo</button>
-  </div>
 </div>
 </main>
 <footer>Corpo de Bombeiros Militar de Santa Catarina · Gabinete do Comando-Geral · 1926–2026</footer>
 
+<style>
+dialog#lst{width:min(1100px,96vw);max-height:92vh;border:0;border-radius:16px;padding:0;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog#lst::backdrop{background:rgba(0,20,35,.6)}
+.lh{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 18px;background:var(--card);border-bottom:1px solid var(--line);z-index:1}
+.lh h3{flex:1 1 240px;font-size:26px}
+.lb{padding:16px 18px 22px}
+.lb .meta{color:var(--mut);font-size:14px;margin:0 0 12px}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font-weight:600;color:var(--mut);white-space:nowrap}
+table.t td.n,table.t th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.t tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.tot div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.tot b{display:block;font:700 26px "Barlow Condensed";white-space:nowrap}.tot span{font-size:13px;color:var(--mut)}
+.sub2{font:600 18px "Barlow Condensed";margin:18px 0 6px}
+@media(max-width:700px){.tot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{
+  body>*:not(dialog){display:none!important}
+  dialog#lst{position:static;width:100%;max-height:none;box-shadow:none;border-radius:0;color:#000;background:#fff}
+  .lh button{display:none}.lh{position:static;border-bottom:2px solid #000}
+  table.t th,table.t td{border-color:#999;color:#000}
+}
+</style>
+<dialog id="lst" aria-labelledby="lstT">
+  <div class="lh"><h3 id="lstT">Listagem — Confraternização GCG</h3>
+    <button class="btn gold" id="lPrint" type="button">Imprimir / salvar PDF</button>
+    <button class="btn" id="lCsv" type="button">Baixar planilha</button>
+    <button class="btn" id="lCopy" type="button">Copiar texto</button>
+    <button class="btn" id="lClose" type="button">Fechar</button></div>
+  <div class="lb" id="lstBody"></div>
+</dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
-const DEADLINE=new Date(2026,11,12,23,59,59), PRICE=150, WHATS='';
+const PRICE=150, WHATS='';
+const SB_URL='https://meoomiviruqzkfmwtdvo.supabase.co',SB_KEY='sb_publishable_WA22lxBZQOCBr9-p5SVydQ_cdjJEVeR';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sb=null,canWrite=true,canAdmin=false,rows=[],filter='todos',open=null,draft=null,ready=false;
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+let sb=null,canWrite=true,rows=[],filter='todos',open=null,draft=null,ready=false,senha='';
 
 // prazo
 const today=new Date();today.setHours(0,0,0,0);
@@ -208,107 +274,172 @@ $('#cd').textContent=dd>1?`faltam ${dd} dias`:dd===1?'último dia é amanhã':dd
 
 function note(t){const m=$('#msg');m.textContent=t;m.hidden=!t}
 function num(v){v=Number(v);return Number.isFinite(v)&&v>0?Math.floor(v):0}
-function norm(x){return{id:String(x.id),nome:String(x.nome||'Sem nome'),ordem:Number(x.ordem)||999,status:['sim','nao'].includes(x.status)?x.status:'pendente',acomp:num(x.acomp),criancas:num(x.criancas),obs:String(x.obs||'')}}
 
+// antiguidade: posição pelo posto/graduação no início do nome; sem posto vai ao fim, em ordem alfabética
+const RANKS=[
+  [/^comandante[\s-]*geral\b/i,'Comandante-Geral'],[/^sub[\s-]*comandante/i,'Subcomandante-Geral'],
+  [/^chefe\s+do\s+estado/i,'Chefe do Estado-Maior Geral'],[/^corregedor/i,'Corregedor-Geral'],
+  [/^(cel|coronel)\b\.?/i,'Coronéis'],[/^(tc|ten[\s.-]*cel|tenente[\s-]*coronel)\b\.?/i,'Tenentes-Coronéis'],
+  [/^(maj|major)\b\.?/i,'Majores'],[/^(cap|capit[aã]o)\b\.?/i,'Capitães'],
+  [/^([12]º?\s*)?(ten|tenente)\b\.?/i,'Tenentes'],[/^(st|subten|subtenente)\b\.?/i,'Subtenentes'],
+  [/^([123]º?\s*)?(sgt|sargento)\b\.?/i,'Sargentos'],[/^(cb|cabo)\b\.?/i,'Cabos'],[/^(sd|soldado)\b\.?/i,'Soldados']];
+function rankOf(nome){for(let i=0;i<RANKS.length;i++){const m=nome.match(RANKS[i][0]);if(m)return{i,g:RANKS[i][1],rest:nome.slice(m[0].length).trim()}}return{i:99,g:'Convidados sem posto ou graduação',rest:nome}}
+const coll=new Intl.Collator('pt-BR',{sensitivity:'base'});
+function sortRows(){rows.sort((a,b)=>a.rk.i-b.rk.i||coll.compare(a.rk.rest,b.rk.rest)||coll.compare(a.nome,b.nome))}
+
+function norm(x){const acomp=num(x.acomp),cri=Math.min(num(x.criancas),acomp),nome=String(x.nome||'Sem nome');
+  return{id:String(x.id),nome,status:['sim','nao'].includes(x.status)?x.status:'pendente',acomp,criancas:cri,adultos:acomp-cri,obs:String(x.obs||''),rk:rankOf(nome)}}
+const pagantes=r=>r.status==='sim'?1+r.adultos:0;
+const valor=r=>pagantes(r)*PRICE;
+
+function totals(){
+  const s=rows.filter(r=>r.status==='sim');
+  const ad=s.reduce((a,r)=>a+r.adultos,0),cr=s.reduce((a,r)=>a+r.criancas,0),pag=s.length+ad;
+  return{s,ad,cr,pag,tot:pag+cr,val:pag*PRICE,pen:rows.filter(r=>r.status==='pendente'),nao:rows.filter(r=>r.status==='nao')};
+}
 function stats(){
-  const s=rows.filter(r=>r.status==='sim'),ac=s.reduce((a,r)=>a+r.acomp,0),cr=s.reduce((a,r)=>a+Math.min(r.criancas,r.acomp),0);
-  $('#sTot').textContent=s.length+ac;$('#sSim').textContent=s.length;$('#sAc').textContent=ac;
-  $('#sPen').textContent=rows.filter(r=>r.status==='pendente').length;$('#sNao').textContent=rows.filter(r=>r.status==='nao').length;
-  return{s,ac,cr};
+  const t=totals();
+  $('#sTot').textContent=t.tot;$('#sPag').textContent=t.pag;$('#sCr').textContent=t.cr;$('#sVal').textContent=brl(t.val);
+  $('#sSim').textContent=t.s.length;$('#sAd').textContent=t.ad;$('#sPen').textContent=t.pen.length;$('#sNao').textContent=t.nao.length;
+  return t;
+}
+function comp(r){
+  const p=[];if(r.adultos)p.push(`${r.adultos} adulto${r.adultos>1?'s':''}`);if(r.criancas)p.push(`${r.criancas} criança${r.criancas>1?'s':''}`);
+  return p.join(' e ');
 }
 function label(r){
-  if(r.status==='sim')return r.acomp?`+${r.acomp} acompanhante${r.acomp>1?'s':''}${r.criancas?` (${Math.min(r.criancas,r.acomp)} criança${r.criancas>1?'s':''})`:''}`:'vai sozinho(a)';
+  if(r.status==='sim')return(r.acomp?`+ ${comp(r)}`:'vai sozinho(a)')+` · ${brl(valor(r))}`;
   if(r.status==='nao')return'não poderá ir';return'ainda não respondeu';
 }
 function render(){
   stats();
   const q=$('#q').value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
   const vis=rows.filter(r=>(filter==='todos'||r.status===filter)&&(!q||r.nome.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').includes(q)));
-  if(!rows.length){$('#list').innerHTML=`<li class="empty">${ready?'Nenhum convidado na lista ainda. Use “Incluir na lista” abaixo.':'Carregando a lista…'}</li>`;return}
+  if(!rows.length){$('#list').innerHTML=`<li class="empty">${ready?'Nenhum convidado na lista ainda.':'Carregando a lista…'}</li>`;return}
   if(!vis.length){$('#list').innerHTML='<li class="empty">Ninguém encontrado com esse filtro.</li>';return}
-  $('#list').innerHTML=vis.map(r=>{
+  let g='',h='';
+  for(const r of vis){
+    if(r.rk.i>=4&&r.rk.g!==g){g=r.rk.g;h+=`<li class="grp">${esc(g)}</li>`}else if(r.rk.i<4&&g!=='top'){g='top';h+='<li class="grp">Comando</li>'}
     const pill=r.status==='sim'?'<span class="pill sim">Confirmado</span>':r.status==='nao'?'<span class="pill nao">Não vai</span>':'<span class="pill">Pendente</span>';
-    const isOpen=open===r.id;
-    let ed='';
+    const isOpen=open===r.id;let ed='';
     if(isOpen&&draft){
+      const pg=draft.status==='sim'?1+draft.adultos:0;
       ed=`<div class="ed">
         <div class="seg"><button type="button" class="y" data-act="st" data-v="sim" aria-pressed="${draft.status==='sim'}">Vou</button><button type="button" class="n" data-act="st" data-v="nao" aria-pressed="${draft.status==='nao'}">Não poderei ir</button></div>
         ${draft.status==='sim'?`<div class="cnt">
-          <div class="step"><label>Acompanhantes</label><button type="button" data-act="ac" data-d="-1" aria-label="Menos acompanhantes">−</button><output>${draft.acomp}</output><button type="button" data-act="ac" data-d="1" aria-label="Mais acompanhantes">+</button></div>
-          <div class="step"><label>Desses, crianças</label><button type="button" data-act="cr" data-d="-1" aria-label="Menos crianças">−</button><output>${draft.criancas}</output><button type="button" data-act="cr" data-d="1" aria-label="Mais crianças">+</button></div>
+          <div class="step"><label>Acompanhantes de 12 anos ou mais<small>pagam como adulto</small></label><button type="button" data-act="ad" data-d="-1" aria-label="Menos acompanhantes adultos">−</button><output>${draft.adultos}</output><button type="button" data-act="ad" data-d="1" aria-label="Mais acompanhantes adultos">+</button></div>
+          <div class="step"><label>Crianças menores de 12 anos<small>não pagam</small></label><button type="button" data-act="cr" data-d="-1" aria-label="Menos crianças">−</button><output>${draft.criancas}</output><button type="button" data-act="cr" data-d="1" aria-label="Mais crianças">+</button></div>
         </div>
+        <div class="pay"><span>${pg} pagante${pg>1?'s':''} × ${brl(PRICE)}${draft.criancas?` · ${draft.criancas} criança${draft.criancas>1?'s':''} sem custo`:''}</span><b>${brl(pg*PRICE)}</b></div>
         <input type="text" id="obs" maxlength="120" placeholder="Observação (opcional): ex. esposa e filho de 6 anos" value="${esc(draft.obs)}" aria-label="Observação">`:''}
-        <div class="acts"><button type="button" class="btn pri" data-act="save" ${draft.status==='pendente'?'disabled':''}>Salvar resposta</button><button type="button" class="btn" data-act="cancel">Cancelar</button><span class="sp"></span>${canAdmin?'<button type="button" class="btn" data-act="del">Remover da lista</button>':''}</div>
+        <div class="acts"><button type="button" class="btn pri" data-act="save" ${draft.status==='pendente'?'disabled':''}>Salvar resposta</button><button type="button" class="btn" data-act="cancel">Cancelar</button></div>
       </div>`;
     }
-    return `<li class="row" data-id="${esc(r.id)}"><div class="rh"><div class="nm">${esc(r.nome)}<small>${esc(label(r))}${r.obs?' · '+esc(r.obs):''}</small></div>${pill}${canWrite&&!isOpen?'<button type="button" class="btn" data-act="open">Responder</button>':''}</div>${ed}</li>`;
-  }).join('');
-  if(isOpenFocus){const b=document.querySelector('.ed button');b&&b.focus();isOpenFocus=false}
+    h+=`<li class="row" data-id="${esc(r.id)}"><div class="rh"><div class="nm">${esc(r.nome)}<small>${esc(label(r))}${r.obs?' · '+esc(r.obs):''}</small></div>${pill}${canWrite&&!isOpen?'<button type="button" class="btn" data-act="open">Responder</button>':''}</div>${ed}</li>`;
+  }
+  $('#list').innerHTML=h;
+  if(focusEd){const b=document.querySelector('.ed button');b&&b.focus();focusEd=false}
 }
-let isOpenFocus=false;
+let focusEd=false;
 
 $('#list').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   const id=b.closest('.row')?.dataset.id,r=rows.find(x=>x.id===id),a=b.dataset.act;if(!r)return;
   const o=$('#obs');if(o&&draft)draft.obs=o.value;
-  if(a==='open'){open=id;draft={...r,status:r.status==='pendente'?'sim':r.status};isOpenFocus=true;render();return}
+  if(a==='open'){open=id;draft={...r,status:r.status==='pendente'?'sim':r.status};focusEd=true;render();return}
   if(a==='cancel'){open=null;draft=null;render();return}
   if(a==='st'){draft.status=b.dataset.v;render();return}
-  if(a==='ac'){draft.acomp=Math.max(0,Math.min(12,draft.acomp+ +b.dataset.d));draft.criancas=Math.min(draft.criancas,draft.acomp);render();return}
-  if(a==='cr'){draft.criancas=Math.max(0,Math.min(draft.acomp,draft.criancas+ +b.dataset.d));render();return}
+  if(a==='ad'){draft.adultos=Math.max(0,Math.min(12-draft.criancas,draft.adultos+ +b.dataset.d));render();return}
+  if(a==='cr'){draft.criancas=Math.max(0,Math.min(12-draft.adultos,draft.criancas+ +b.dataset.d));render();return}
   if(a==='save'){
     b.disabled=true;b.textContent='Salvando…';
-    const body=draft.status==='nao'?{status:'nao',acomp:0,criancas:0,obs:''}:{status:'sim',acomp:draft.acomp,criancas:draft.criancas,obs:(draft.obs||'').trim().slice(0,120)};
-    try{const {error}=await sb.from('convidados').update({...body,atualizado_em:new Date().toISOString()}).eq('id',id);if(error)throw error;const r0=rows.find(x=>x.id===id);if(r0)Object.assign(r0,body);open=null;draft=null;note('Resposta salva. Obrigado!');render();}
-    catch(err){fail(err);b.disabled=false;b.textContent='Salvar resposta'}
-    return}
-  if(a==='del'){
-    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Toque de novo para remover';return}
-    
+    const body=draft.status==='nao'?{status:'nao',acomp:0,criancas:0,obs:''}:{status:'sim',acomp:draft.adultos+draft.criancas,criancas:draft.criancas,obs:(draft.obs||'').trim().slice(0,120)};
+    try{const {error}=await sb.from('convidados').update({...body,atualizado_em:new Date().toISOString()}).eq('id',id);if(error)throw error;
+      Object.assign(r,norm({...r,...body}));open=null;draft=null;note('Resposta salva. Obrigado!');render();}
+    catch(err){console.error(err);note('Não foi possível salvar agora. Verifique a internet e tente de novo.');b.disabled=false;b.textContent='Salvar resposta'}
   }
 });
-function fail(err){console.error(err);note('Não foi possível salvar agora. Verifique a internet e tente de novo.');}
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filter=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));render()}));
 $('#q').addEventListener('input',render);
 
+// inclusão protegida por senha (conferida no banco)
+async function unlock(){
+  const p=$('#pw').value;if(!p)return;
+  if(!sb){$('#lockMsg').textContent='Sem conexão com a lista agora.';return}
+  $('#unlock').disabled=true;$('#lockMsg').textContent='Conferindo…';
+  const {data,error}=await sb.rpc('conferir_senha',{p_senha:p});
+  $('#unlock').disabled=false;
+  if(error||data!==true){$('#lockMsg').textContent='Senha incorreta.';$('#pw').select();return}
+  senha=p;$('#pw').value='';$('#pwRow').hidden=true;$('#nmRow').hidden=false;$('#lockMsg').textContent='Inclusão liberada neste aparelho até fechar a página.';$('#addN').focus();
+}
+$('#unlock').addEventListener('click',unlock);
+$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();unlock()}});
 $('#addF').addEventListener('submit',async e=>{
-  e.preventDefault();const n=$('#addN').value.trim().replace(/\s+/g,' ');if(!n)return;
-  if(!sb||!canWrite){showWA('Para incluir seu nome, envie a resposta pelo WhatsApp.');$('#wName').value=n;updWA();$('#wa').scrollIntoView({behavior:'smooth'});return}
-  if(rows.some(r=>r.nome.toLowerCase()===n.toLowerCase())){note(`“${n}” já está na lista.`);return}
-  const ordem=rows.reduce((m,r)=>Math.max(m,r.ordem),0)+1,id='g'+Date.now().toString(36);
-  try{const {error}=await sb.from('convidados').insert({id,nome:n.slice(0,60),ordem,status:'pendente',acomp:0,criancas:0,obs:''});if(error)throw error;rows.push(norm({id,nome:n,ordem}));$('#addN').value='';note(`${n} foi incluído(a). Agora é só tocar em Responder.`);open=id;draft={id,nome:n,ordem,status:'sim',acomp:0,criancas:0,obs:''};isOpenFocus=true;render();}
-  catch(err){fail(err)}
+  e.preventDefault();if(!senha)return unlock();
+  const n=$('#addN').value.trim().replace(/\s+/g,' ');if(n.length<2)return;
+  if(rows.some(r=>coll.compare(r.nome,n)===0)){$('#lockMsg').textContent=`“${n}” já está na lista.`;return}
+  const {data,error}=await sb.rpc('incluir_convidado',{p_nome:n,p_senha:senha});
+  if(error){const m=error.message||'';$('#lockMsg').textContent=m.includes('senha')?'Senha incorreta.':m.includes('duplicado')?`“${n}” já está na lista.`:m.includes('nome_invalido')?'Nome inválido.':'Não foi possível incluir agora.';
+    if(m.includes('senha')){senha='';$('#pwRow').hidden=false;$('#nmRow').hidden=true}return}
+  $('#addN').value='';$('#lockMsg').textContent=`${n} foi incluído(a) na lista.`;
+  rows.push(norm({id:data,nome:n}));sortRows();render();$('#addN').focus();
 });
 
-$('#copy').addEventListener('click',async()=>{
-  const {s,ac,cr}=stats();
-  const pen=rows.filter(r=>r.status==='pendente').map(r=>r.nome),nao=rows.filter(r=>r.status==='nao').map(r=>r.nome);
-  const t=`*Confraternização GCG · CBMSC* — 19/12 (sábado), 11h\nSmartLofts Campeche, Av. Campeche 1727\n\n*Total: ${s.length+ac} pessoas* (${s.length} convidados + ${ac} acompanhantes${cr?`, sendo ${cr} crianças`:''})\nEstimativa: R$ ${((s.length+ac)*PRICE).toLocaleString('pt-BR')} (≈ R$ ${PRICE}/pessoa)\n\n✅ Confirmados:\n${s.map(r=>`• ${r.nome}${r.acomp?` +${r.acomp}`:''}`).join('\n')||'—'}\n\n⏳ Pendentes (${pen.length}):\n${pen.join(', ')||'—'}\n\n❌ Não vão: ${nao.join(', ')||'—'}\n\nConfirmação até 12/12.`;
-  try{await navigator.clipboard.writeText(t);$('#copy').textContent='Resumo copiado ✓'}catch{$('#copy').textContent='Não foi possível copiar'}
-  setTimeout(()=>$('#copy').textContent='Copiar resumo',2500);
+// listagem completa
+function listing(){
+  const t=totals(),now=new Date();
+  const conf=rows.filter(r=>r.status==='sim');
+  const rowsH=conf.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r.nome)}</td><td class="n">${r.adultos}</td><td class="n">${r.criancas}</td><td class="n">${1+r.acomp}</td><td class="n">${pagantes(r)}</td><td class="n">${brl(valor(r))}</td><td>${esc(r.obs)}</td></tr>`).join('');
+  $('#lstBody').innerHTML=`<p class="meta">19/12/2026 (sábado), a partir das 11h · SmartLofts Campeche · gerada em ${esc(now.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))} · valor de referência ${brl(PRICE)} por pagante (12 anos ou mais); crianças menores de 12 anos não pagam.</p>
+  <div class="tot"><div><b>${t.tot}</b><span>pessoas no total</span></div><div><b>${t.pag}</b><span>pagantes</span></div><div><b>${t.cr}</b><span>crianças</span></div><div><b>${brl(t.val)}</b><span>valor total estimado</span></div></div>
+  <div class="sub2">Confirmados (${conf.length})</div>
+  <div class="tw"><table class="t"><thead><tr><th class="n">#</th><th>Convidado</th><th class="n">Acomp. 12+</th><th class="n">Crianças</th><th class="n">Pessoas</th><th class="n">Pagantes</th><th class="n">Valor</th><th>Obs.</th></tr></thead>
+  <tbody>${rowsH||'<tr><td colspan="8">Ninguém confirmou ainda.</td></tr>'}</tbody>
+  <tfoot><tr><td></td><td>Total</td><td class="n">${t.ad}</td><td class="n">${t.cr}</td><td class="n">${t.tot}</td><td class="n">${t.pag}</td><td class="n">${brl(t.val)}</td><td></td></tr></tfoot></table></div>
+  <div class="sub2">Aguardando resposta (${t.pen.length})</div><p>${t.pen.map(r=>esc(r.nome)).join(', ')||'—'}</p>
+  <div class="sub2">Não poderão ir (${t.nao.length})</div><p>${t.nao.map(r=>esc(r.nome)).join(', ')||'—'}</p>`;
+  const d=$('#lst');if(!d.open)d.showModal();
+}
+$('#genList').addEventListener('click',listing);
+$('#lClose').addEventListener('click',()=>$('#lst').close());
+$('#lPrint').addEventListener('click',()=>window.print());
+$('#lCsv').addEventListener('click',()=>{
+  const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const lines=[['Ordem','Convidado','Situação','Acompanhantes 12+','Crianças <12','Total de pessoas','Pagantes','Valor (R$)','Observação'].map(q).join(';')];
+  rows.forEach((r,i)=>lines.push([i+1,r.nome,r.status==='sim'?'Confirmado':r.status==='nao'?'Não vai':'Pendente',r.adultos,r.criancas,r.status==='sim'?1+r.acomp:0,pagantes(r),valor(r),r.obs].map(q).join(';')));
+  const t=totals();lines.push(['','TOTAL','',t.ad,t.cr,t.tot,t.pag,t.val,''].map(q).join(';'));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  a.download='confraternizacao-gcg-listagem.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 });
+function resumo(){
+  const t=totals();
+  return `*Confraternização GCG · CBMSC* — 19/12 (sábado), 11h\nSmartLofts Campeche, Av. Campeche 1727\n\n*Total: ${t.tot} pessoas* — ${t.pag} pagantes + ${t.cr} criança${t.cr===1?'':'s'} (menores de 12)\n*Valor total estimado: ${brl(t.val)}* (${brl(PRICE)} por pagante)\n\n✅ Confirmados (${t.s.length}):\n${t.s.map(r=>`• ${r.nome}${r.acomp?` + ${comp(r)}`:''} — ${brl(valor(r))}`).join('\n')||'—'}\n\n⏳ Pendentes (${t.pen.length}):\n${t.pen.map(r=>r.nome).join(', ')||'—'}\n\n❌ Não vão: ${t.nao.map(r=>r.nome).join(', ')||'—'}\n\nConfirmação até 12/12.`;
+}
+async function copyTxt(btn,label){try{await navigator.clipboard.writeText(resumo());btn.textContent='Copiado ✓'}catch{btn.textContent='Não foi possível copiar'}setTimeout(()=>btn.textContent=label,2500)}
+$('#copy').addEventListener('click',e=>copyTxt(e.currentTarget,'Copiar resumo para o WhatsApp'));
+$('#lCopy').addEventListener('click',e=>copyTxt(e.currentTarget,'Copiar texto'));
 
-// WhatsApp (quem não pode gravar na página)
+// WhatsApp (se a lista não carregar)
 let wSt='sim',wA=0,wC=0;
 function showWA(why){$('#wa').hidden=false;if(why)$('#waWhy').textContent=why;}
 function updWA(){
   $('#wA').textContent=wA;$('#wC').textContent=wC;$('#wCnt').style.display=wSt==='sim'?'':'none';
   const n=$('#wName').value.trim()||'(seu nome)';
-  const t=wSt==='sim'?`Confraternização GCG/CBMSC – 19/12\n${n}: CONFIRMO presença.\nAcompanhantes: ${wA}${wC?` (${wC} criança${wC>1?'s':''})`:''}\nTotal: ${1+wA} pessoa${wA?'s':''}.`:`Confraternização GCG/CBMSC – 19/12\n${n}: não poderei comparecer.`;
+  const t=wSt==='sim'?`Confraternização GCG/CBMSC – 19/12\n${n}: CONFIRMO presença.\nAcompanhantes de 12 anos ou mais: ${wA}\nCrianças menores de 12: ${wC}\nPagantes: ${1+wA} (${brl((1+wA)*PRICE)})`:`Confraternização GCG/CBMSC – 19/12\n${n}: não poderei comparecer.`;
   $('#wGo').href=`https://wa.me/${WHATS}?text=${encodeURIComponent(t)}`;
 }
 $('#wSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wSt=b.dataset.v;$('#wSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));updWA()});
-$('#wCnt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='a'){wA=Math.max(0,Math.min(12,wA+ +b.dataset.d));wC=Math.min(wC,wA)}else wC=Math.max(0,Math.min(wA,wC+ +b.dataset.d));updWA()});
+$('#wCnt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='a')wA=Math.max(0,Math.min(12,wA+ +b.dataset.d));else wC=Math.max(0,Math.min(12,wC+ +b.dataset.d));updWA()});
 $('#wName').addEventListener('input',updWA);updWA();
 
-// dados compartilhados (Supabase)
-const SB_URL='https://meoomiviruqzkfmwtdvo.supabase.co',SB_KEY='sb_publishable_WA22lxBZQOCBr9-p5SVydQ_cdjJEVeR';
+// dados (Supabase)
 async function load(){
-  const {data,error}=await sb.from('convidados').select('id,nome,ordem,status,acomp,criancas,obs').order('ordem');
+  const {data,error}=await sb.from('convidados').select('id,nome,status,acomp,criancas,obs');
   if(error)throw error;
-  rows=(data||[]).map(norm);ready=true;
+  rows=(data||[]).map(norm);sortRows();ready=true;
   if(open&&!rows.some(r=>r.id===open)){open=null;draft=null}
   if(!open)render();else stats();
+  if($('#lst').open)listing();
 }
 const timer=setTimeout(()=>{if(!ready){note('A lista está demorando para carregar. Se não aparecer, responda pelo WhatsApp abaixo.');showWA()}},10000);
 (async()=>{
@@ -318,7 +449,7 @@ const timer=setTimeout(()=>{if(!ready){note('A lista está demorando para carreg
     let t=null;const again=()=>{clearTimeout(t);t=setTimeout(()=>load().catch(()=>{}),400)};
     sb.channel('convidados').on('postgres_changes',{event:'*',schema:'public',table:'convidados'},again).subscribe();
     setInterval(()=>{if(!document.hidden)load().catch(()=>{})},30000);
-  }catch(err){console.error(err);clearTimeout(timer);ready=true;canWrite=false;$('#addF').style.display='none';
+  }catch(err){console.error(err);clearTimeout(timer);ready=true;canWrite=false;
     note('Não foi possível carregar a lista agora. Responda pelo WhatsApp abaixo.');showWA();render();}
 })();
 }
