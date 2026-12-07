@@ -102,13 +102,13 @@ button,input,select{font:inherit}button{cursor:pointer}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rule b{color:var(--gold2)}}
 .rule svg{flex:none;width:26px;height:26px;margin-top:1px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
-.stats.sm{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:22px}
+.stats.five{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:22px}
 .st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .st b{display:block;font:700 34px/1 "Barlow Condensed";white-space:nowrap}.st span{font-size:14px;color:var(--mut)}
 .stats.sm .st b{font-size:26px}
 .st.big{background:var(--red);border-color:var(--red);color:#fff}.st.big span{color:#cfe1ec}
 .st.money{background:linear-gradient(160deg,var(--gold2),var(--gold));border-color:#b8902f;color:#00263b}.st.money span{color:#3d4b52}
-@media(max-width:760px){.stats,.stats.sm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.stats.five{grid-template-columns:repeat(2,minmax(0,1fr))}.stats.five .big{grid-column:1/-1}}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -122,15 +122,10 @@ button,input,select{font:inherit}button{cursor:pointer}
   <p class="lead">Encontre seu nome, toque em <b>Responder</b> e informe se vai e quem vai com você.</p>
   <div class="rule"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#003b5a"/><rect x="11.6" y="11" width="2.8" height="8.5" rx="1.4" fill="#f3dc8f"/><circle cx="13" cy="7.4" r="1.7" fill="#f3dc8f"/></svg>
     <div><b>Crianças menores de 12 anos não pagam.</b> A partir de 12 anos, o acompanhante paga como adulto (cerca de R$ 150 por pessoa). Informe os dois separadamente para fecharmos as contas.</div></div>
-  <div class="stats">
+  <div class="stats five">
     <div class="st big"><b id="sTot">–</b><span>pessoas no total</span></div>
-    <div class="st"><b id="sPag">–</b><span>pagantes (12 anos ou mais)</span></div>
-    <div class="st"><b id="sCr">–</b><span>crianças (menores de 12)</span></div>
-    <div class="st money"><b id="sVal">–</b><span>valor total estimado</span></div>
-  </div>
-  <div class="stats sm">
     <div class="st"><b id="sSim">–</b><span>convidados confirmados</span></div>
-    <div class="st"><b id="sAd">–</b><span>acompanhantes adultos</span></div>
+    <div class="st"><b id="sAc">–</b><span>acompanhantes</span></div>
     <div class="st"><b id="sPen">–</b><span>aguardando resposta</span></div>
     <div class="st"><b id="sNao">–</b><span>não poderão ir</span></div>
   </div>
@@ -190,21 +185,23 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:26px 16px 40px}
 </style>
   <section class="org" id="orgBox">
     <h3>Área da organização</h3>
-    <p>Gere a listagem completa com valores por convidado e totais, ou inclua novos nomes (exige a senha da organização).</p>
-    <div class="row2">
-      <button class="btn gold" id="genList" type="button">Gerar listagem completa</button>
-      <button class="btn" id="copy" type="button">Copiar resumo para o WhatsApp</button>
-    </div>
-    <form id="addF" style="margin-top:16px">
+    <p>Só para quem organiza: listagem completa com valores e totais, resumo para o grupo e inclusão de novos nomes.</p>
+    <form id="addF">
       <div class="row2" id="pwRow">
         <input id="pw" type="password" autocomplete="current-password" placeholder="Senha da organização" aria-label="Senha da organização">
-        <button class="btn" type="button" id="unlock">Liberar inclusão</button>
+        <button class="btn pri" type="button" id="unlock">Entrar</button>
       </div>
-      <div class="row2" id="nmRow" hidden>
-        <input id="addN" type="text" maxlength="60" placeholder="Posto/graduação e nome (ex.: Sgt Silva)" aria-label="Nome do novo convidado">
-        <button class="btn pri" type="submit">Incluir na lista</button>
+      <div id="orgTools" hidden>
+        <div class="row2">
+          <button class="btn gold" id="genList" type="button">Gerar listagem completa</button>
+          <button class="btn" id="copy" type="button">Copiar resumo para o WhatsApp</button>
+        </div>
+        <div class="row2" style="margin-top:12px">
+          <input id="addN" type="text" maxlength="60" placeholder="Posto/graduação e nome (ex.: Sgt Silva)" aria-label="Nome do novo convidado">
+          <button class="btn pri" type="submit">Incluir na lista</button>
+        </div>
       </div>
-      <div class="lock" id="lockMsg">Inclusão de nomes travada.</div>
+      <div class="lock" id="lockMsg">Área travada.</div>
     </form>
   </section>
 
@@ -300,8 +297,7 @@ function totals(){
 }
 function stats(){
   const t=totals();
-  $('#sTot').textContent=t.tot;$('#sPag').textContent=t.pag;$('#sCr').textContent=t.cr;$('#sVal').textContent=brl(t.val);
-  $('#sSim').textContent=t.s.length;$('#sAd').textContent=t.ad;$('#sPen').textContent=t.pen.length;$('#sNao').textContent=t.nao.length;
+  $('#sTot').textContent=t.tot;$('#sSim').textContent=t.s.length;$('#sAc').textContent=t.ad+t.cr;$('#sPen').textContent=t.pen.length;$('#sNao').textContent=t.nao.length;
   return t;
 }
 function comp(r){
@@ -309,7 +305,7 @@ function comp(r){
   return p.join(' e ');
 }
 function label(r){
-  if(r.status==='sim')return(r.acomp?`+ ${comp(r)}`:'vai sozinho(a)')+` · ${brl(valor(r))}`;
+  if(r.status==='sim')return r.acomp?`+ ${comp(r)}`:'vai sozinho(a)';
   if(r.status==='nao')return'não poderá ir';return'ainda não respondeu';
 }
 function render(){
@@ -371,7 +367,7 @@ async function unlock(){
   const {data,error}=await sb.rpc('conferir_senha',{p_senha:p});
   $('#unlock').disabled=false;
   if(error||data!==true){$('#lockMsg').textContent='Senha incorreta.';$('#pw').select();return}
-  senha=p;$('#pw').value='';$('#pwRow').hidden=true;$('#nmRow').hidden=false;$('#lockMsg').textContent='Inclusão liberada neste aparelho até fechar a página.';$('#addN').focus();
+  senha=p;$('#pw').value='';$('#pwRow').hidden=true;$('#orgTools').hidden=false;$('#lockMsg').textContent='Área liberada neste aparelho até fechar a página.';$('#genList').focus();
 }
 $('#unlock').addEventListener('click',unlock);
 $('#pw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();unlock()}});
@@ -381,13 +377,14 @@ $('#addF').addEventListener('submit',async e=>{
   if(rows.some(r=>coll.compare(r.nome,n)===0)){$('#lockMsg').textContent=`“${n}” já está na lista.`;return}
   const {data,error}=await sb.rpc('incluir_convidado',{p_nome:n,p_senha:senha});
   if(error){const m=error.message||'';$('#lockMsg').textContent=m.includes('senha')?'Senha incorreta.':m.includes('duplicado')?`“${n}” já está na lista.`:m.includes('nome_invalido')?'Nome inválido.':'Não foi possível incluir agora.';
-    if(m.includes('senha')){senha='';$('#pwRow').hidden=false;$('#nmRow').hidden=true}return}
+    if(m.includes('senha')){senha='';$('#pwRow').hidden=false;$('#orgTools').hidden=true}return}
   $('#addN').value='';$('#lockMsg').textContent=`${n} foi incluído(a) na lista.`;
   rows.push(norm({id:data,nome:n}));sortRows();render();$('#addN').focus();
 });
 
 // listagem completa
 function listing(){
+  if(!senha)return;
   const t=totals(),now=new Date();
   const conf=rows.filter(r=>r.status==='sim');
   const rowsH=conf.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r.nome)}</td><td class="n">${r.adultos}</td><td class="n">${r.criancas}</td><td class="n">${1+r.acomp}</td><td class="n">${pagantes(r)}</td><td class="n">${brl(valor(r))}</td><td>${esc(r.obs)}</td></tr>`).join('');
@@ -416,7 +413,7 @@ function resumo(){
   const t=totals();
   return `*Confraternização GCG · CBMSC* — 19/12 (sábado), 11h\nSmartLofts Campeche, Av. Campeche 1727\n\n*Total: ${t.tot} pessoas* — ${t.pag} pagantes + ${t.cr} criança${t.cr===1?'':'s'} (menores de 12)\n*Valor total estimado: ${brl(t.val)}* (${brl(PRICE)} por pagante)\n\n✅ Confirmados (${t.s.length}):\n${t.s.map(r=>`• ${r.nome}${r.acomp?` + ${comp(r)}`:''} — ${brl(valor(r))}`).join('\n')||'—'}\n\n⏳ Pendentes (${t.pen.length}):\n${t.pen.map(r=>r.nome).join(', ')||'—'}\n\n❌ Não vão: ${t.nao.map(r=>r.nome).join(', ')||'—'}\n\nConfirmação até 12/12.`;
 }
-async function copyTxt(btn,label){try{await navigator.clipboard.writeText(resumo());btn.textContent='Copiado ✓'}catch{btn.textContent='Não foi possível copiar'}setTimeout(()=>btn.textContent=label,2500)}
+async function copyTxt(btn,label){if(!senha)return;try{await navigator.clipboard.writeText(resumo());btn.textContent='Copiado ✓'}catch{btn.textContent='Não foi possível copiar'}setTimeout(()=>btn.textContent=label,2500)}
 $('#copy').addEventListener('click',e=>copyTxt(e.currentTarget,'Copiar resumo para o WhatsApp'));
 $('#lCopy').addEventListener('click',e=>copyTxt(e.currentTarget,'Copiar texto'));
 
@@ -440,7 +437,7 @@ async function load(){
   rows=(data||[]).map(norm);sortRows();ready=true;
   if(open&&!rows.some(r=>r.id===open)){open=null;draft=null}
   if(!open)render();else stats();
-  if($('#lst').open)listing();
+  if($('#lst').open&&senha)listing();
 }
 const timer=setTimeout(()=>{if(!ready){note('A lista está demorando para carregar. Se não aparecer, responda pelo WhatsApp abaixo.');showWA()}},10000);
 (async()=>{
