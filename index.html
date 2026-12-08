@@ -68,7 +68,7 @@ button,input,select{font:inherit}button{cursor:pointer}
       <p>Salão de Festas e Churrasqueiras, Bloco A (Ático)<br>Av. Campeche, nº 1727 · Bairro Novo Campeche · Florianópolis</p>
       <div class="links">
         <a href="https://www.google.com/maps/search/?api=1&query=Av.+Campeche,+1727,+Campeche,+Florian%C3%B3polis+SC" target="_blank" rel="noopener">Abrir no mapa</a>
-        <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Confraterniza%C3%A7%C3%A3o%20Gabinete%20do%20Comando-Geral%20CBMSC&dates=20261219T110000/20261219T170000&ctz=America/Sao_Paulo&location=Condom%C3%ADnio%20SmartLofts%20Campeche%2C%20Av.%20Campeche%201727%2C%20Florian%C3%B3polis&details=Churrasco%20e%20acompanhamentos.%20Chopp%2C%20%C3%A1gua%2C%20refrigerante%20e%20suco.%20Cerca%20de%20R%24%20150%20por%20pessoa." target="_blank" rel="noopener">Salvar na agenda</a>
+        <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Confraterniza%C3%A7%C3%A3o%20Gabinete%20do%20Comando-Geral%20CBMSC&dates=20261219T110000/20261219T170000&ctz=America/Sao_Paulo&location=Condom%C3%ADnio%20SmartLofts%20Campeche%2C%20Av.%20Campeche%201727%2C%20Florian%C3%B3polis&details=Churrasco%20e%20acompanhamentos.%20Chopp%2C%20espumante%2C%20drinks%2C%20%C3%A1gua%2C%20refrigerante%20e%20suco.%20Cerca%20de%20R%24%20150%20por%20pessoa." target="_blank" rel="noopener">Salvar na agenda</a>
       </div>
     </div>
   </div>
@@ -87,7 +87,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 <section class="facts band" style="padding-block:26px">
   <div class="wrap fg">
     <div class="f"><h3>Cardápio</h3><p>Churrasco e acompanhamentos</p></div>
-    <div class="f"><h3>Bebidas</h3><p>Chopp, água, refrigerante e suco</p></div>
+    <div class="f"><h3>Bebidas</h3><p>Chopp, espumante, drinks, água, refrigerante e suco</p></div>
     <div class="f"><h3>Valor</h3><p style="white-space:nowrap">≈ R$ 150 por pessoa</p><small>valor aproximado</small></div>
     <div class="f dl"><h3>Confirme até</h3><p>12/12/2026</p><small id="cd">&nbsp;</small></div>
   </div>
@@ -281,7 +281,7 @@ const RANKS=[
   [/^(maj|major)\b\.?/i,'Majores'],[/^(cap|capit[aã]o)\b\.?/i,'Capitães'],
   [/^([12]º?\s*)?(ten|tenente)\b\.?/i,'Tenentes'],[/^(st|subten|subtenente)\b\.?/i,'Subtenentes'],
   [/^([123]º?\s*)?(sgt|sargento)\b\.?/i,'Sargentos'],[/^(cb|cabo)\b\.?/i,'Cabos'],[/^(sd|soldado)\b\.?/i,'Soldados']];
-function rankOf(nome){for(let i=0;i<RANKS.length;i++){const m=nome.match(RANKS[i][0]);if(m)return{i,g:RANKS[i][1],rest:nome.slice(m[0].length).trim()}}return{i:99,g:'Convidados sem posto ou graduação',rest:nome}}
+function rankOf(nome){for(let i=0;i<RANKS.length;i++){const m=nome.match(RANKS[i][0]);if(m)return{i,g:RANKS[i][1],rest:nome.slice(m[0].length).trim()}}return{i:99,g:'Convidados civis',rest:nome}}
 const coll=new Intl.Collator('pt-BR',{sensitivity:'base'});
 function sortRows(){rows.sort((a,b)=>a.rk.i-b.rk.i||coll.compare(a.rk.rest,b.rk.rest)||coll.compare(a.nome,b.nome))}
 
